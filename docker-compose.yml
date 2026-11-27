@@ -1,24 +1,47 @@
 services:
   app:
+    image: go-identity-service:latest
     build: .
+    container_name: identity-service
     ports:
       - "8080:8080"
     env_file:
       - .env
     depends_on:
-      - db
-      - redis
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
-  db:
-    image: postgres:15
+  postgres:
+    image: postgres:18
+    container_name: identity-postgres
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: project
-      POSTGRES_PASSWORD: 1234
-      POSTGRES_DB: service
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     ports:
       - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
 
   redis:
-    image: redis
+    image: redis:8-alpine
+    restart: unless-stopped
+    container_name: identity-redis
     ports:
       - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  postgres_data:

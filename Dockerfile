@@ -20,4 +20,4 @@ COPY --from=build /app/internal/db/migrations ./internal/db/migrations
 
 EXPOSE 8080
 
-CMD ["sh", "-c", "until pg_isready -h db -p 5432; do echo waiting for db; sleep 2; done; ./app"]
+CMD ["sh", "-c", "until pg_isready -h \"$DB_HOST\" -p \"${DB_PORT:-5432}\"; do echo waiting for db; sleep 2; done; ./app"]

@@ -12,7 +12,7 @@ import (
 	"github.com/Woun1zoN/go-identity-service/internal/middleware"
 	"github.com/Woun1zoN/go-identity-service/internal/repository"
 	"github.com/Woun1zoN/go-identity-service/internal/service"
-	"github.com/Woun1zoN/go-identity-service/tests/integration/testutil"
+	"github.com/Woun1zoN/go-identity-service/tests/testutil"
 
 	"github.com/go-chi/chi"
 	"github.com/go-playground/validator/v10"
@@ -32,12 +32,19 @@ func TestMain(m *testing.M) {
 func runTests(m *testing.M) int {
 	ctx := context.Background()
 
-	_, dbURL, cleanup, err := testutil.StartPostgres(ctx)
+	_, dbURL, postgresCleanup, err := testutil.StartPostgres(ctx)
 	if err != nil {
 		log.Printf("failed to start postgres: %v", err)
 		return 1
 	}
-	defer cleanup()
+	defer postgresCleanup()
+
+	_, redisAddr, redisCleanup, err := testutil.StartRedis(ctx)
+	if err != nil {
+		log.Printf("failed to start redis: %v", err)
+		return 1
+	}
+	defer redisCleanup()
 
 	if err := migrations.RunMigrations(dbURL, migrations.FS); err != nil {
 		log.Printf("failed to run migrations: %v", err)
@@ -56,12 +63,22 @@ func runTests(m *testing.M) int {
 		return 1
 	}
 
-	TestRouter = setupRouter(testDB)
+	rdb := redis.NewClient(&redis.Options{
+		Addr: redisAddr,
+	})
+	defer rdb.Close()
+
+	if err := rdb.Ping(ctx).Err(); err != nil {
+		log.Printf("failed to ping redis: %v", err)
+		return 1
+	}
+
+	TestRouter = setupRouter(testDB, rdb)
 
 	return m.Run()
 }
 
-func setupRouter(dbPool *pgxpool.Pool) *chi.Mux {
+func setupRouter(dbPool *pgxpool.Pool, rdb *redis.Client) *chi.Mux {
 	r := chi.NewRouter()
 	validate := validator.New()
 
@@ -71,9 +88,6 @@ func setupRouter(dbPool *pgxpool.Pool) *chi.Mux {
 	r.Use(middleware.Context)
 
 	jwtKey := []byte("testkey")
-	rdb := redis.NewClient(&redis.Options{
-		Addr: "localhost:6379",
-	})
 
 	authService := &auth.AuthConfig{JWTKey: jwtKey}
 

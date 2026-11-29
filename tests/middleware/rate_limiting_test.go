@@ -8,20 +8,19 @@ import (
 	"github.com/redis/go-redis/v9"
 
 	"github.com/Woun1zoN/go-identity-service/internal/middleware"
+	"github.com/Woun1zoN/go-identity-service/tests/testutil"
 )
 
 func TestAllowRequest(t *testing.T) {
 	ctx := context.Background()
+
+	_, redisAddr := testutil.SetupRedis(ctx, t)
 	fakeNow := int64(1_000_000)
 
 	rdb := redis.NewClient(&redis.Options{
-		Addr: "localhost:6379",
-		DB:   1,
+		Addr: redisAddr,
 	})
-
-	if err := rdb.FlushDB(ctx).Err(); err != nil {
-		t.Fatal("failed to flush redis:", err)
-	}
+	defer rdb.Close()
 
 	userID := "127.0.0.1"
 	limit := 2
@@ -32,17 +31,26 @@ func TestAllowRequest(t *testing.T) {
 		t.Fatal("expected first request to pass")
 	}
 
-	ok, _ = middleware.AllowRequest(ctx, rdb, userID, limit, window, func() int64 { return fakeNow + 2 })
+	ok, err = middleware.AllowRequest(ctx, rdb, userID, limit, window, func() int64 { return fakeNow + 2 })
+	if err != nil {
+		t.Fatal("unexpected error:", err)
+	}
 	if !ok {
 		t.Fatal("expected second request to pass")
 	}
 
-	ok, _ = middleware.AllowRequest(ctx, rdb, userID, limit, window, func() int64 { return fakeNow + 3 })
+	ok, err = middleware.AllowRequest(ctx, rdb, userID, limit, window, func() int64 { return fakeNow + 3 })
+	if err != nil {
+		t.Fatal("unexpected error:", err)
+	}
 	if ok {
 		t.Fatalf("expected third request to be blocked")
 	}
 
-	ok, _ = middleware.AllowRequest(ctx, rdb, userID, limit, window, func() int64 { return fakeNow + int64(window.Seconds()) + 4 })
+	ok, err = middleware.AllowRequest(ctx, rdb, userID, limit, window, func() int64 { return fakeNow + int64(window.Seconds()) + 4 })
+	if err != nil {
+		t.Fatal("unexpected error:", err)
+	}
 	if !ok {
 		t.Fatal("expected request after window to pass")
 	}

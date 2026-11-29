@@ -22,7 +22,7 @@ func main() {
 		log.Fatal(err)
 	}
 
-	router, dbServer, err := app.InitApp(dbURL, []byte(key), "redis:6379")
+	router, dbServer, err := app.InitApp(dbURL, []byte(key), os.Getenv("REDIS_ADDR"), os.Getenv("REDIS_PASSWORD"))
 	if err != nil {
 		log.Fatal(err)
 	}

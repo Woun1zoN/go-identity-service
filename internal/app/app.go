@@ -16,7 +16,7 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
-func InitApp(dbURL string, jwtKey []byte, redisAddr string) (*chi.Mux, *db.DBServer, error) {
+func InitApp(dbURL string, jwtKey []byte, redisAddr, redisPass string) (*chi.Mux, *db.DBServer, error) {
 	r := chi.NewRouter()
 	validate := validator.New()
 
@@ -35,7 +35,8 @@ func InitApp(dbURL string, jwtKey []byte, redisAddr string) (*chi.Mux, *db.DBSer
 	}
 
 	rdb := redis.NewClient(&redis.Options{
-		Addr: redisAddr,
+		Addr:     redisAddr,
+		Password: redisPass,
 	})
 
 	authService := &auth.AuthConfig{JWTKey: jwtKey}

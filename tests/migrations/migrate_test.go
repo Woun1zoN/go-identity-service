@@ -11,7 +11,7 @@ import (
 
 	"github.com/Woun1zoN/go-identity-service/internal/db"
 	"github.com/Woun1zoN/go-identity-service/internal/db/migrations"
-	"github.com/Woun1zoN/go-identity-service/tests/integration/testutil"
+	"github.com/Woun1zoN/go-identity-service/tests/testutil"
 )
 
 func CheckTables(db *pgxpool.Pool) error {

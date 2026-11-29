@@ -1,8 +1,8 @@
 package middleware
 
 import (
-	"net/http"
 	"context"
+	"net/http"
 
 	"github.com/google/uuid"
 )
@@ -15,7 +15,7 @@ func RequestID(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		id := r.Header.Get("Request-ID")
 		if _, err := uuid.Parse(id); err != nil {
-            id = uuid.New().String()
+			id = uuid.New().String()
 		}
 
 		ctx := context.WithValue(r.Context(), requestIDKey, id)

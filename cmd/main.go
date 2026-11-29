@@ -7,8 +7,8 @@ import (
 	"time"
 
 	"github.com/Woun1zoN/go-identity-service/internal/app"
-	"github.com/Woun1zoN/go-identity-service/internal/server"
 	"github.com/Woun1zoN/go-identity-service/internal/db/migrations"
+	"github.com/Woun1zoN/go-identity-service/internal/server"
 )
 
 func main() {
@@ -19,8 +19,8 @@ func main() {
 
 	dbURL, err := migrations.BuildDBURL()
 	if err != nil {
-        log.Fatal(err)
-    }
+		log.Fatal(err)
+	}
 
 	router, dbServer, err := app.InitApp(dbURL, []byte(key), "redis:6379")
 	if err != nil {

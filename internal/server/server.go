@@ -11,7 +11,7 @@ import (
 
 func Run(ctx context.Context, r http.Handler) {
 	server := &http.Server{
-		Addr: ":8080",
+		Addr:    ":8080",
 		Handler: r,
 	}
 
@@ -28,7 +28,7 @@ func Run(ctx context.Context, r http.Handler) {
 	signal.Notify(
 		quit,
 		syscall.SIGINT,
-        syscall.SIGTERM,
+		syscall.SIGTERM,
 	)
 
 	defer signal.Stop(quit)
@@ -36,7 +36,7 @@ func Run(ctx context.Context, r http.Handler) {
 	<-quit
 	log.Println("Shutting down server...")
 
-    if err := server.Shutdown(ctx); err != nil {
+	if err := server.Shutdown(ctx); err != nil {
 		log.Fatal("Server forced shutdown:", err)
 	}
 

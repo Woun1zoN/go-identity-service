@@ -3,12 +3,12 @@ package service
 import (
 	"context"
 	"errors"
-	"time"
 	"strconv"
+	"time"
 
-	"github.com/Woun1zoN/go-identity-service/internal/repository"
-	"github.com/Woun1zoN/go-identity-service/internal/models"
 	"github.com/Woun1zoN/go-identity-service/internal/auth"
+	"github.com/Woun1zoN/go-identity-service/internal/models"
+	"github.com/Woun1zoN/go-identity-service/internal/repository"
 
 	"github.com/jackc/pgx/v5"
 )

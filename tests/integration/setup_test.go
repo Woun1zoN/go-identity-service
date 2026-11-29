@@ -21,7 +21,7 @@ import (
 )
 
 var (
-	testDB 	   *pgxpool.Pool
+	testDB     *pgxpool.Pool
 	TestRouter *chi.Mux
 )
 
@@ -52,8 +52,8 @@ func runTests(m *testing.M) int {
 	defer testDB.Close()
 
 	if err := testDB.Ping(ctx); err != nil {
-    	log.Printf("failed to ping db: %v", err)
-    	return 1
+		log.Printf("failed to ping db: %v", err)
+		return 1
 	}
 
 	TestRouter = setupRouter(testDB)

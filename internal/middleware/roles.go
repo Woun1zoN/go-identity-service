@@ -12,7 +12,7 @@ func RequireRole(roles ...string) func(http.Handler) http.Handler {
 			role, ok := r.Context().Value(RoleKey).(string)
 			if !ok {
 				errorhandling.Unauthorized(w, r, GetRequestID(r))
-                return
+				return
 			}
 
 			for _, allowed := range roles {

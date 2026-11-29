@@ -19,20 +19,20 @@ func CheckTables(db *pgxpool.Pool) error {
 	var exists bool
 
 	err := db.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name=$1)", "users").Scan(&exists)
-    if err != nil {
-        return fmt.Errorf("query failed for table users: %w", err)
-    }
-    if !exists {
-        return fmt.Errorf("table users does not exist")
-    }
+	if err != nil {
+		return fmt.Errorf("query failed for table users: %w", err)
+	}
+	if !exists {
+		return fmt.Errorf("table users does not exist")
+	}
 
 	err = db.QueryRow(ctx, "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name=$1)", "refresh_tokens").Scan(&exists)
 	if err != nil {
-        return fmt.Errorf("query failed for table refresh_tokens: %w", err)
-    }
-    if !exists {
-        return fmt.Errorf("table refresh_tokens does not exist")
-    }
+		return fmt.Errorf("query failed for table refresh_tokens: %w", err)
+	}
+	if !exists {
+		return fmt.Errorf("table refresh_tokens does not exist")
+	}
 
 	return nil
 }

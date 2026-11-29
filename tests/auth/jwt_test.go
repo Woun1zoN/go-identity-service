@@ -17,7 +17,7 @@ func TestGenerateAccessToken(t *testing.T) {
 	}
 
 	user := &models.User{
-		ID: 123,
+		ID:   123,
 		Role: "admin",
 	}
 
@@ -34,50 +34,50 @@ func TestGenerateAccessToken(t *testing.T) {
 	})
 
 	if err != nil {
-        t.Fatalf("failed to parse token: %v", err)
-    }
+		t.Fatalf("failed to parse token: %v", err)
+	}
 
-    if !token.Valid {
-        t.Fatal("token is invalid")
-    }
+	if !token.Valid {
+		t.Fatal("token is invalid")
+	}
 
-    claims, ok := token.Claims.(jwt.MapClaims)
-    if !ok {
-        t.Fatal("claims are not of type MapClaims")
-    }
+	claims, ok := token.Claims.(jwt.MapClaims)
+	if !ok {
+		t.Fatal("claims are not of type MapClaims")
+	}
 
-    uidFloat, ok := claims["user_id"].(float64)
-    if !ok {
-        t.Fatalf("user_id claim is not a number: %v", claims["user_id"])
-    }
+	uidFloat, ok := claims["user_id"].(float64)
+	if !ok {
+		t.Fatalf("user_id claim is not a number: %v", claims["user_id"])
+	}
 
-    if int(uidFloat) != user.ID {
-        t.Errorf("expected user_id %v, got %v", user.ID, int(uidFloat))
-    }
+	if int(uidFloat) != user.ID {
+		t.Errorf("expected user_id %v, got %v", user.ID, int(uidFloat))
+	}
 
-    if claims["role"] != user.Role {
-        t.Errorf("expected role %v, got %v", user.Role, claims["role"])
-    }
+	if claims["role"] != user.Role {
+		t.Errorf("expected role %v, got %v", user.Role, claims["role"])
+	}
 
-    if claims["iss"] != "go-identity-service" {
-        t.Errorf("expected issuer %v, got %v", "go-identity-service", claims["iss"])
-    }
+	if claims["iss"] != "go-identity-service" {
+		t.Errorf("expected issuer %v, got %v", "go-identity-service", claims["iss"])
+	}
 
-    if claims["aud"] != "go-api-users" {
-        t.Errorf("expected audience %v, got %v", "go-api-users", claims["aud"])
-    }
+	if claims["aud"] != "go-api-users" {
+		t.Errorf("expected audience %v, got %v", "go-api-users", claims["aud"])
+	}
 
-    exp := int64(claims["exp"].(float64))
-    iat := int64(claims["iat"].(float64))
-    now := time.Now().Unix()
+	exp := int64(claims["exp"].(float64))
+	iat := int64(claims["iat"].(float64))
+	now := time.Now().Unix()
 
-    if exp <= now {
-        t.Errorf("exp is in the past: %v", exp)
-    }
+	if exp <= now {
+		t.Errorf("exp is in the past: %v", exp)
+	}
 
-    if iat > now {
-        t.Errorf("iat is in the future: %v", iat)
-    }
+	if iat > now {
+		t.Errorf("iat is in the future: %v", iat)
+	}
 }
 
 func TestGenerateRefreshToken(t *testing.T) {
@@ -100,48 +100,48 @@ func TestGenerateRefreshToken(t *testing.T) {
 		return jwtKey, nil
 	})
 	if err != nil {
-        t.Fatalf("failed to parse token: %v", err)
-    }
+		t.Fatalf("failed to parse token: %v", err)
+	}
 
 	if !token.Valid {
-        t.Fatal("token is invalid")
-    }
+		t.Fatal("token is invalid")
+	}
 
 	claims, ok := token.Claims.(jwt.MapClaims)
-    if !ok {
-        t.Fatal("claims are not of type MapClaims")
-    }
+	if !ok {
+		t.Fatal("claims are not of type MapClaims")
+	}
 
 	if claims["user_id"] != userID {
-        t.Errorf("expected user_id %v, got %v", userID, claims["user_id"])
-    }
+		t.Errorf("expected user_id %v, got %v", userID, claims["user_id"])
+	}
 
-    if claims["jti"] != refreshID {
-        t.Errorf("expected jti %v, got %v", refreshID, claims["jti"])
-    }
+	if claims["jti"] != refreshID {
+		t.Errorf("expected jti %v, got %v", refreshID, claims["jti"])
+	}
 
-    if claims["iss"] != "go-identity-service" {
-        t.Errorf("expected issuer %v, got %v", "go-identity-service", claims["iss"])
-    }
+	if claims["iss"] != "go-identity-service" {
+		t.Errorf("expected issuer %v, got %v", "go-identity-service", claims["iss"])
+	}
 
-    if claims["aud"] != "go-api-users" {
-        t.Errorf("expected audience %v, got %v", "go-api-users", claims["aud"])
-    }
+	if claims["aud"] != "go-api-users" {
+		t.Errorf("expected audience %v, got %v", "go-api-users", claims["aud"])
+	}
 
 	exp := int64(claims["exp"].(float64))
-    iat := int64(claims["iat"].(float64))
-    now := time.Now().Unix()
+	iat := int64(claims["iat"].(float64))
+	now := time.Now().Unix()
 
 	if exp <= now {
-        t.Errorf("exp is in the past: %v", exp)
-    }
+		t.Errorf("exp is in the past: %v", exp)
+	}
 
-    if iat > now {
-        t.Errorf("iat is in the future: %v", iat)
-    }
+	if iat > now {
+		t.Errorf("iat is in the future: %v", iat)
+	}
 
 	expectedHash := auth.HashToken(tokenStr)
 	if hashToken != expectedHash {
-        t.Errorf("hash mismatch: expected %v, got %v", expectedHash, hashToken)
-    }
+		t.Errorf("hash mismatch: expected %v, got %v", expectedHash, hashToken)
+	}
 }

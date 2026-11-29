@@ -1,7 +1,7 @@
 package models
 
 import (
-    "time"
+	"time"
 )
 
 type RefreshToken struct {
@@ -11,8 +11,8 @@ type RefreshToken struct {
 }
 
 type User struct {
-    ID           int
-    PasswordHash string
+	ID           int
+	PasswordHash string
 	Role         string
 	Email        string
 }

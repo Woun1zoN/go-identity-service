@@ -1,21 +1,21 @@
 package integration_test
 
 import (
-	"testing"
 	"context"
-	"strconv"
-	"time"
-	"fmt"
-	"net/http/httptest"
-	"net/http"
-	"strings"
 	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"strconv"
+	"strings"
+	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/Woun1zoN/go-identity-service/internal/repository"
 	"github.com/Woun1zoN/go-identity-service/internal/auth"
 	"github.com/Woun1zoN/go-identity-service/internal/models"
+	"github.com/Woun1zoN/go-identity-service/internal/repository"
 )
 
 func TestRefreshToken(t *testing.T) {
@@ -25,7 +25,7 @@ func TestRefreshToken(t *testing.T) {
 	repo := repository.NewUserRepository(testDB)
 
 	email := "test@example.com"
-    password := "supersecret"
+	password := "supersecret"
 
 	hash, _ := auth.HashPassword(password)
 	userID, _, err := repo.CreateUser(ctx, email, hash)
@@ -60,48 +60,48 @@ func TestRefreshToken(t *testing.T) {
 	require.NoError(t, err)
 
 	require.NotEmpty(t, response.AccessToken)
-    require.NotEmpty(t, response.RefreshToken)
+	require.NotEmpty(t, response.RefreshToken)
 
 	var revoked bool
 	err = testDB.QueryRow(ctx,
-        "SELECT revoked FROM refresh_tokens WHERE id=$1", jti,
-    ).Scan(&revoked)
+		"SELECT revoked FROM refresh_tokens WHERE id=$1", jti,
+	).Scan(&revoked)
 
 	require.NoError(t, err)
-    require.True(t, revoked)
+	require.True(t, revoked)
 }
 
 func TestRefresh_InvalidToken(t *testing.T) {
-    CleanDB(t)
+	CleanDB(t)
 
-    body := `{"refresh_token":"invalid.token"}`
+	body := `{"refresh_token":"invalid.token"}`
 
-    r := httptest.NewRequest("POST", "/refresh", strings.NewReader(body))
-    r.Header.Set("Content-Type", "application/json")
+	r := httptest.NewRequest("POST", "/refresh", strings.NewReader(body))
+	r.Header.Set("Content-Type", "application/json")
 
-    w := httptest.NewRecorder()
-    TestRouter.ServeHTTP(w, r)
+	w := httptest.NewRecorder()
+	TestRouter.ServeHTTP(w, r)
 
-    require.Equal(t, http.StatusUnauthorized, w.Code)
+	require.Equal(t, http.StatusUnauthorized, w.Code)
 }
 
 func TestRefresh_NotInDB(t *testing.T) {
-    CleanDB(t)
+	CleanDB(t)
 
-    authService := &auth.AuthConfig{
-        JWTKey: []byte("testkey"),
-    }
+	authService := &auth.AuthConfig{
+		JWTKey: []byte("testkey"),
+	}
 
-    refreshToken, _, _, err := authService.GenerateRefreshToken("123")
-    require.NoError(t, err)
+	refreshToken, _, _, err := authService.GenerateRefreshToken("123")
+	require.NoError(t, err)
 
-    body := fmt.Sprintf(`{"refresh_token":"%s"}`, refreshToken)
+	body := fmt.Sprintf(`{"refresh_token":"%s"}`, refreshToken)
 
-    r := httptest.NewRequest("POST", "/refresh", strings.NewReader(body))
-    r.Header.Set("Content-Type", "application/json")
+	r := httptest.NewRequest("POST", "/refresh", strings.NewReader(body))
+	r.Header.Set("Content-Type", "application/json")
 
-    w := httptest.NewRecorder()
-    TestRouter.ServeHTTP(w, r)
+	w := httptest.NewRecorder()
+	TestRouter.ServeHTTP(w, r)
 
-    require.Equal(t, http.StatusUnauthorized, w.Code)
+	require.Equal(t, http.StatusUnauthorized, w.Code)
 }

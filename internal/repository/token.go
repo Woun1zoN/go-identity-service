@@ -2,13 +2,13 @@ package repository
 
 import (
 	"context"
-	"time"
 	"errors"
+	"time"
 
 	"github.com/Woun1zoN/go-identity-service/internal/models"
 
-	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 var ErrNotFound = errors.New("not found")

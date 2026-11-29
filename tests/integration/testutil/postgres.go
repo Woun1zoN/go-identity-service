@@ -2,10 +2,10 @@ package testutil
 
 import (
 	"context"
-	"testing"
-	"log"
-	"time"
 	"fmt"
+	"log"
+	"testing"
+	"time"
 
 	_ "github.com/golang-migrate/migrate/v4/database/postgres"
 	_ "github.com/golang-migrate/migrate/v4/source/file"
@@ -38,7 +38,7 @@ func StartPostgres(ctx context.Context) (*testpostgres.PostgresContainer, string
 	if err != nil {
 		cleanup()
 		return nil, "", nil, fmt.Errorf("failed to get connection string: %v", err)
-    }
+	}
 
 	return container, dbURL, cleanup, nil
 }

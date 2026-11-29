@@ -30,9 +30,9 @@ func InitApp(dbURL string, jwtKey []byte, redisAddr string) (*chi.Mux, *db.DBSer
 		return nil, nil, err
 	}
 
-    if err := migrations.RunMigrations(dbURL, migrations.FS); err != nil {
-        return nil, nil, err
-    }
+	if err := migrations.RunMigrations(dbURL, migrations.FS); err != nil {
+		return nil, nil, err
+	}
 
 	rdb := redis.NewClient(&redis.Options{
 		Addr: redisAddr,

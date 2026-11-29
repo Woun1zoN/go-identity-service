@@ -1,16 +1,16 @@
 package migrations
 
 import (
-	"fmt"
-    "context"
-	"time"
+	"context"
 	"embed"
+	"fmt"
 	"os"
+	"time"
 
 	"github.com/golang-migrate/migrate/v4"
-    _ "github.com/golang-migrate/migrate/v4/database/postgres"
-    "github.com/jackc/pgx/v5/pgxpool"
+	_ "github.com/golang-migrate/migrate/v4/database/postgres"
 	"github.com/golang-migrate/migrate/v4/source/iofs"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 func RunMigrations(dbURL string, fs embed.FS) error {
@@ -18,49 +18,49 @@ func RunMigrations(dbURL string, fs embed.FS) error {
 		return fmt.Errorf("database not ready: %w", err)
 	}
 
-    driver, err := iofs.New(fs, ".")
-    if err != nil {
-        return fmt.Errorf("create migration source: %w", err)
-    }
+	driver, err := iofs.New(fs, ".")
+	if err != nil {
+		return fmt.Errorf("create migration source: %w", err)
+	}
 
-    m, err := migrate.NewWithSourceInstance("iofs", driver, dbURL)
-    if err != nil {
-        return fmt.Errorf("create migrate instance: %w", err)
-    }
+	m, err := migrate.NewWithSourceInstance("iofs", driver, dbURL)
+	if err != nil {
+		return fmt.Errorf("create migrate instance: %w", err)
+	}
 
-    defer m.Close()
+	defer m.Close()
 
-    if err := m.Up(); err != nil && err != migrate.ErrNoChange {
-        return err
-    }
+	if err := m.Up(); err != nil && err != migrate.ErrNoChange {
+		return err
+	}
 
-    return nil
+	return nil
 }
 
 func BuildDBURL() (string, error) {
-    user := os.Getenv("DB_USER")
-    password := os.Getenv("DB_PASSWORD")
-    dbname := os.Getenv("DB_NAME")
+	user := os.Getenv("DB_USER")
+	password := os.Getenv("DB_PASSWORD")
+	dbname := os.Getenv("DB_NAME")
 
-    host := os.Getenv("DB_HOST")
-    port := os.Getenv("DB_PORT")
+	host := os.Getenv("DB_HOST")
+	port := os.Getenv("DB_PORT")
 
-    if host == "" {
-        host = "localhost"
-    }
+	if host == "" {
+		host = "localhost"
+	}
 
-    if port == "" {
-        port = "5432"
-    }
+	if port == "" {
+		port = "5432"
+	}
 
-    if user == "" || password == "" || dbname == "" {
-        return "", fmt.Errorf("database environment variables not set")
-    }
+	if user == "" || password == "" || dbname == "" {
+		return "", fmt.Errorf("database environment variables not set")
+	}
 
-    return fmt.Sprintf(
-        "postgres://%s:%s@%s:%s/%s?sslmode=disable",
-        user, password, host, port, dbname,
-    ), nil
+	return fmt.Sprintf(
+		"postgres://%s:%s@%s:%s/%s?sslmode=disable",
+		user, password, host, port, dbname,
+	), nil
 }
 
 func WaitForDB(dbURL string, timeout time.Duration) error {

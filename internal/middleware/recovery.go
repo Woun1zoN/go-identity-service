@@ -1,8 +1,8 @@
 package middleware
 
 import (
-    "net/http"
 	"log"
+	"net/http"
 	"runtime/debug"
 )
 
@@ -13,8 +13,8 @@ func Recovery(next http.Handler) http.Handler {
 			id := GetRequestID(r)
 
 			if err := recover(); err != nil {
-				log.Printf("ID Request: %s\n\nPANIC: %v\n[%s] | {%s} | [IP:PORT - %s]\nStack:\n%s\n", 
-				id, err, r.Method, r.URL.String(), r.RemoteAddr, stack)
+				log.Printf("ID Request: %s\n\nPANIC: %v\n[%s] | {%s} | [IP:PORT - %s]\nStack:\n%s\n",
+					id, err, r.Method, r.URL.String(), r.RemoteAddr, stack)
 				http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
 			}
 		}()

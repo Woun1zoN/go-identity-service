@@ -1,26 +1,26 @@
 package handlers
 
 import (
-	"net/http"
 	"encoding/json"
+	"net/http"
 
-	"github.com/Woun1zoN/go-identity-service/internal/models"
 	"github.com/Woun1zoN/go-identity-service/internal/error_handling"
 	"github.com/Woun1zoN/go-identity-service/internal/middleware"
+	"github.com/Woun1zoN/go-identity-service/internal/models"
 	"github.com/Woun1zoN/go-identity-service/internal/service"
 
 	"github.com/go-playground/validator/v10"
 )
 
 type Handler struct {
-	Service     *service.Service
-	Validate    *validator.Validate
+	Service  *service.Service
+	Validate *validator.Validate
 }
 
 func NewHandler(service *service.Service, validate *validator.Validate) *Handler {
 	return &Handler{
-		Service:     service,
-		Validate:    validate,
+		Service:  service,
+		Validate: validate,
 	}
 }
 

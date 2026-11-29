@@ -1,17 +1,17 @@
 package integration_test
 
 import (
-	"testing"
 	"context"
-	"net/http/httptest"
-	"net/http"
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"testing"
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/Woun1zoN/go-identity-service/internal/repository"
 	"github.com/Woun1zoN/go-identity-service/internal/auth"
 	"github.com/Woun1zoN/go-identity-service/internal/models"
+	"github.com/Woun1zoN/go-identity-service/internal/repository"
 )
 
 func TestProfile(t *testing.T) {
@@ -21,7 +21,7 @@ func TestProfile(t *testing.T) {
 	repo := repository.NewUserRepository(testDB)
 
 	email := "test@example.com"
-    password := "supersecret"
+	password := "supersecret"
 
 	hash, _ := auth.HashPassword(password)
 	userID, _, err := repo.CreateUser(ctx, email, hash)
@@ -32,9 +32,9 @@ func TestProfile(t *testing.T) {
 	}
 
 	token, err := authService.GenerateAccessToken(&models.User{
-		ID: userID,
+		ID:    userID,
 		Email: email,
-		Role: "user",
+		Role:  "user",
 	})
 	require.NoError(t, err)
 

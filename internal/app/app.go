@@ -16,7 +16,7 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
-func InitApp(dbURL string, jwtKey []byte, redisAddr string, skipMigrations bool) (*chi.Mux, *db.DBServer, error) {
+func InitApp(dbURL string, jwtKey []byte, redisAddr string) (*chi.Mux, *db.DBServer, error) {
 	r := chi.NewRouter()
 	validate := validator.New()
 
@@ -30,11 +30,8 @@ func InitApp(dbURL string, jwtKey []byte, redisAddr string, skipMigrations bool)
 		return nil, nil, err
 	}
 
-	if !skipMigrations {
-        migrationsPath := "file:///app/internal/db/migrations"
-        if err := migrations.RunMigrations(dbURL, migrationsPath); err != nil {
-            return nil, nil, err
-        }
+    if err := migrations.RunMigrations(dbURL, migrations.FS); err != nil {
+        return nil, nil, err
     }
 
 	rdb := redis.NewClient(&redis.Options{

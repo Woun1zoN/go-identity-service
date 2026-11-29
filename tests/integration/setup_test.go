@@ -12,45 +12,53 @@ import (
 	"github.com/Woun1zoN/go-identity-service/internal/middleware"
 	"github.com/Woun1zoN/go-identity-service/internal/repository"
 	"github.com/Woun1zoN/go-identity-service/internal/service"
+	"github.com/Woun1zoN/go-identity-service/tests/integration/testutil"
 
 	"github.com/go-chi/chi"
 	"github.com/go-playground/validator/v10"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/joho/godotenv"
 	"github.com/redis/go-redis/v9"
 )
 
 var (
-	testDB     *pgxpool.Pool
-	TestDBURL  string
+	testDB 	   *pgxpool.Pool
 	TestRouter *chi.Mux
 )
 
 func TestMain(m *testing.M) {
-	_ = godotenv.Load("../../.env.test")
+	os.Exit(runTests(m))
+}
 
-	TestDBURL = migrations.BuildDBURL(true)
+func runTests(m *testing.M) int {
+	ctx := context.Background()
 
-	if err := migrations.SetupTestDB(os.Getenv("DB_NAME_TEST")); err != nil {
-		log.Fatal(err)
-	}
-
-	if err := migrations.RunMigrations(TestDBURL, "file://../../internal/db/migrations"); err != nil {
-		log.Fatal(err)
-	}
-
-	pool, err := pgxpool.New(context.Background(), TestDBURL)
+	_, dbURL, cleanup, err := testutil.StartPostgres(ctx)
 	if err != nil {
-		log.Fatal(err)
+		log.Printf("failed to start postgres: %v", err)
+		return 1
+	}
+	defer cleanup()
+
+	if err := migrations.RunMigrations(dbURL, migrations.FS); err != nil {
+		log.Printf("failed to run migrations: %v", err)
+		return 1
 	}
 
-	testDB = pool
+	testDB, err = pgxpool.New(context.Background(), dbURL)
+	if err != nil {
+		log.Printf("failed to connect to db: %v", err)
+		return 1
+	}
+	defer testDB.Close()
+
+	if err := testDB.Ping(ctx); err != nil {
+    	log.Printf("failed to ping db: %v", err)
+    	return 1
+	}
 
 	TestRouter = setupRouter(testDB)
 
-	code := m.Run()
-	testDB.Close()
-	os.Exit(code)
+	return m.Run()
 }
 
 func setupRouter(dbPool *pgxpool.Pool) *chi.Mux {

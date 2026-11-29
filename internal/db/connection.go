@@ -13,14 +13,17 @@ type DBServer struct {
 
 func InitDB(ctx context.Context, dbURL string) (*DBServer, error) {
 	pool, err := pgxpool.New(ctx, dbURL)
-
 	if err != nil {
 		return nil, fmt.Errorf("No connection to DB: %w", err)
 	}
 
-	ServerDB := &DBServer{
-		DB: pool,
+	err = pool.Ping(ctx)
+	if err != nil {
+		pool.Close()
+		return nil, fmt.Errorf("ping database: %w", err)
 	}
 
-	return ServerDB, nil
+	return &DBServer{
+        DB: pool,
+    }, nil
 }

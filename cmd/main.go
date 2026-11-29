@@ -17,8 +17,12 @@ func main() {
 		log.Fatal("JWT_SECRET not set")
 	}
 
-	dbURL := migrations.BuildDBURL(false)
-	router, dbServer, err := app.InitApp(dbURL, []byte(key), "redis:6379", false)
+	dbURL, err := migrations.BuildDBURL()
+	if err != nil {
+        log.Fatal(err)
+    }
+
+	router, dbServer, err := app.InitApp(dbURL, []byte(key), "redis:6379")
 	if err != nil {
 		log.Fatal(err)
 	}

@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"time"
 
 	"github.com/Woun1zoN/go-identity-service/internal/auth"
 	"github.com/Woun1zoN/go-identity-service/internal/db"
@@ -12,6 +13,7 @@ import (
 	"github.com/Woun1zoN/go-identity-service/internal/service"
 
 	"github.com/go-chi/chi"
+	chiMiddleware "github.com/go-chi/chi/v5/middleware"
 	"github.com/go-playground/validator/v10"
 	"github.com/redis/go-redis/v9"
 )
@@ -20,10 +22,10 @@ func InitApp(dbURL string, jwtKey []byte, redisAddr, redisPass string) (*chi.Mux
 	r := chi.NewRouter()
 	validate := validator.New()
 
-	r.Use(middleware.RequestID)
-	r.Use(middleware.Recovery)
+	r.Use(chiMiddleware.RequestID)
+	r.Use(chiMiddleware.Recoverer)
 	r.Use(middleware.Logger)
-	r.Use(middleware.Context)
+	r.Use(chiMiddleware.Timeout(5 * time.Second))
 
 	dbServer, err := db.InitDB(context.Background(), dbURL)
 	if err != nil {

@@ -4,6 +4,8 @@ import (
 	"log"
 	"net/http"
 	"time"
+
+	chiMiddleware "github.com/go-chi/chi/v5/middleware"
 )
 
 type responseWriter struct {
@@ -19,7 +21,7 @@ func (rw *responseWriter) WriteHeader(code int) {
 func Logger(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
-		id := GetRequestID(r)
+		id := chiMiddleware.GetReqID(r.Context())
 
 		log.Printf(
 			"ID Request: %s | START | [%s] %s | [IP:PORT: %s]",

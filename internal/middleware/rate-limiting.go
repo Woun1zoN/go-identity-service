@@ -10,6 +10,7 @@ import (
 
 	"github.com/Woun1zoN/go-identity-service/internal/error_handling"
 
+	chiMiddleware "github.com/go-chi/chi/v5/middleware"
 	"github.com/redis/go-redis/v9"
 )
 
@@ -43,6 +44,8 @@ func AllowRequest(ctx context.Context, rdb *redis.Client, userID string, limit i
 
 func RateLimit(next http.Handler, limit int, window time.Duration, rdb *redis.Client) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := r.Context()
+
 		ip := strings.Split(r.Header.Get("X-Forwarded-For"), ",")[0]
 		if ip == "" {
 			ip, _, _ = net.SplitHostPort(r.RemoteAddr)
@@ -55,13 +58,13 @@ func RateLimit(next http.Handler, limit int, window time.Duration, rdb *redis.Cl
 		}
 		allowed, err := AllowRequest(r.Context(), rdb, userID, limit, window, func() int64 { return time.Now().Unix() })
 
-		if errorhandling.HTTPErrors(w, err, GetRequestID(r)) {
+		if errorhandling.HTTPErrors(w, err, chiMiddleware.GetReqID(ctx)) {
 			return
 		}
 
 		if !allowed {
 			err := errorhandling.ErrTooManyRequests
-			errorhandling.HTTPErrors(w, err, GetRequestID(r))
+			errorhandling.HTTPErrors(w, err, chiMiddleware.GetReqID(ctx))
 			return
 		}
 

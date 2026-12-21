@@ -4,14 +4,16 @@ import (
 	"net/http"
 
 	"github.com/Woun1zoN/go-identity-service/internal/error_handling"
+	chiMiddleware "github.com/go-chi/chi/v5/middleware"
 )
 
 func RequireRole(roles ...string) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
 			role, ok := r.Context().Value(RoleKey).(string)
 			if !ok {
-				errorhandling.Unauthorized(w, r, GetRequestID(r))
+				errorhandling.Unauthorized(w, r, chiMiddleware.GetReqID(ctx))
 				return
 			}
 
@@ -22,7 +24,7 @@ func RequireRole(roles ...string) func(http.Handler) http.Handler {
 				}
 			}
 
-			errorhandling.Forbidden(w, r, GetRequestID(r))
+			errorhandling.Forbidden(w, r, chiMiddleware.GetReqID(ctx))
 		})
 	}
 }

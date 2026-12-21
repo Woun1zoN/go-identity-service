@@ -9,6 +9,7 @@ import (
 	"github.com/Woun1zoN/go-identity-service/internal/auth"
 	"github.com/Woun1zoN/go-identity-service/internal/error_handling"
 
+	chiMiddleware "github.com/go-chi/chi/v5/middleware"
 	"github.com/golang-jwt/jwt/v5"
 )
 
@@ -22,9 +23,12 @@ const (
 func Auth(auth *auth.AuthConfig) func(next http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			ctx := r.Context()
+			requestID := chiMiddleware.GetReqID(ctx)
+
 			authHeader := r.Header.Get("Authorization")
 			if authHeader == "" || !strings.HasPrefix(authHeader, "Bearer ") {
-				errorhandling.Unauthorized(w, r, GetRequestID(r))
+				errorhandling.Unauthorized(w, r, requestID)
 				return
 			}
 
@@ -38,13 +42,13 @@ func Auth(auth *auth.AuthConfig) func(next http.Handler) http.Handler {
 			})
 
 			if err != nil || !token.Valid {
-				errorhandling.Unauthorized(w, r, GetRequestID(r))
+				errorhandling.Unauthorized(w, r, requestID)
 				return
 			}
 
 			claims, ok := token.Claims.(jwt.MapClaims)
 			if !ok || claims["user_id"] == nil {
-				errorhandling.Unauthorized(w, r, GetRequestID(r))
+				errorhandling.Unauthorized(w, r, requestID)
 				return
 			}
 
@@ -52,13 +56,13 @@ func Auth(auth *auth.AuthConfig) func(next http.Handler) http.Handler {
 			aud, _ := claims["aud"].(string)
 
 			if iss != "go-identity-service" || aud != "go-api-users" {
-				errorhandling.Unauthorized(w, r, GetRequestID(r))
+				errorhandling.Unauthorized(w, r, requestID)
 				return
 			}
 
 			userID := fmt.Sprintf("%v", claims["user_id"])
 
-			ctx := context.WithValue(r.Context(), UserIDKey, userID)
+			ctx = context.WithValue(ctx, UserIDKey, userID)
 			ctx = context.WithValue(ctx, RoleKey, claims["role"])
 
 			next.ServeHTTP(w, r.WithContext(ctx))

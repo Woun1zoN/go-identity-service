@@ -5,6 +5,7 @@ import (
 	"log"
 	"os"
 	"testing"
+	"time"
 
 	"github.com/Woun1zoN/go-identity-service/internal/auth"
 	"github.com/Woun1zoN/go-identity-service/internal/db/migrations"
@@ -15,6 +16,7 @@ import (
 	"github.com/Woun1zoN/go-identity-service/tests/testutil"
 
 	"github.com/go-chi/chi"
+	chiMiddleware "github.com/go-chi/chi/middleware"
 	"github.com/go-playground/validator/v10"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/redis/go-redis/v9"
@@ -82,10 +84,10 @@ func setupRouter(dbPool *pgxpool.Pool, rdb *redis.Client) *chi.Mux {
 	r := chi.NewRouter()
 	validate := validator.New()
 
-	r.Use(middleware.RequestID)
-	r.Use(middleware.Recovery)
+	r.Use(chiMiddleware.RequestID)
+	r.Use(chiMiddleware.Recoverer)
 	r.Use(middleware.Logger)
-	r.Use(middleware.Context)
+	r.Use(chiMiddleware.Timeout(5 * time.Second))
 
 	jwtKey := []byte("testkey")
 

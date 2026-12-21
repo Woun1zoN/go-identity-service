@@ -102,13 +102,10 @@ go-identity-service/
 │   ├── handlers/                                   # HTTP layer (controllers)
 │   │   ├── auth-handler.go
 │   │   └── user-handler.go
-│   ├── middleware/                                 # middleware features
+│   ├── middleware/                                 # middleware
 │   │   ├── auth.go
-│   │   ├── context.go
 │   │   ├── logger.go
 │   │   ├── rate-limiting.go
-│   │   ├── recovery.go
-│   │   ├── request-id.go
 │   │   └── roles.go
 │   ├── models/                                     # data structures
 │   ├── repository/                                 # database access layer

@@ -2,11 +2,9 @@ package db
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"net"
 	"net/url"
-	"os"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -32,33 +30,7 @@ func InitDB(ctx context.Context, dbURL string) (*DBServer, error) {
 	}, nil
 }
 
-func BuildDSN() (string, error) {
-	user := os.Getenv("DB_USER")
-	password := os.Getenv("DB_PASSWORD")
-
-	host := os.Getenv("DB_HOST")
-	port := os.Getenv("DB_PORT")
-
-	dbname := os.Getenv("DB_NAME")
-
-	sslmode := os.Getenv("DB_SSLMODE")
-
-	if host == "" {
-		host = "localhost"
-	}
-
-	if port == "" {
-		port = "5432"
-	}
-
-	if sslmode == "" {
-		sslmode = "disable"
-	}
-
-	if user == "" || password == "" || dbname == "" {
-		return "", errors.New("database environment variables not set")
-	}
-
+func BuildDSN(user, password, host, port, dbname, sslmode string) (string, error) {
 	dsn := url.URL{
 		Scheme: "postgres",
 		User: url.UserPassword(

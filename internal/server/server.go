@@ -9,14 +9,14 @@ import (
 	"syscall"
 )
 
-func Run(ctx context.Context, r http.Handler) {
+func Run(ctx context.Context, router http.Handler, httpAddr string) {
 	server := &http.Server{
-		Addr:    ":8080",
-		Handler: r,
+		Addr:    httpAddr,
+		Handler: router,
 	}
 
 	go func() {
-		log.Println("Server started on 0.0.0.0:8080")
+		log.Printf("Server started on %s", httpAddr)
 
 		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			log.Fatal("The server caught a sad one:", err)

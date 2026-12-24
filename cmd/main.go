@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/Woun1zoN/go-identity-service/internal/app"
-	"github.com/Woun1zoN/go-identity-service/internal/db/migrations"
+	"github.com/Woun1zoN/go-identity-service/internal/db"
 	"github.com/Woun1zoN/go-identity-service/internal/server"
 )
 
@@ -17,7 +17,7 @@ func main() {
 		log.Fatal("JWT_SECRET not set")
 	}
 
-	dbURL, err := migrations.BuildDBURL()
+	dbURL, err := db.BuildDSN()
 	if err != nil {
 		log.Fatal(err)
 	}
